@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Insulin Dose Calculator – Dr. Raveendran A V</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d2b4e;
+    --teal: #0a7c6e;
+    --teal-light: #0fb89e;
+    --gold: #d4a843;
+    --bg: #f0f4f8;
+    --white: #ffffff;
+    --red: #c0392b;
+    --red-light: #f9ebea;
+    --green: #1a6b4a;
+    --green-light: #e9f5f0;
+    --text: #1a2636;
+    --muted: #5a6a7a;
+    --border: #c8d8e8;
+    --shadow: 0 4px 24px rgba(13,43,78,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 40px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a4a7a 100%);
+    color: white;
+    padding: 28px 20px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(10,124,110,0.2);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -30px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(212,168,67,0.15);
+  }
+  .header-icon {
+    font-size: 38px;
+    margin-bottom: 6px;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 4vw, 1.75rem);
+    letter-spacing: 0.01em;
+    position: relative;
+    z-index: 1;
+    line-height: 1.25;
+  }
+  header p.subtitle {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    margin-top: 5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* DOCTOR CARD */
+  .doctor-card {
+    background: var(--gold);
+    color: var(--navy);
+    text-align: center;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    letter-spacing: 0.02em;
+  }
+  .doctor-card a {
+    color: var(--navy);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--navy);
+  }
+
+  /* MAIN */
+  main {
+    max-width: 600px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  /* ALERT BOX */
+  .alert {
+    background: #fff8e1;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.86rem;
+    color: #5a4000;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .alert strong { color: #3d2c00; }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 24px 22px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .badge {
+    background: var(--teal);
+    color: white;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* SCENARIO TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tab {
+    flex: 1;
+    padding: 11px 8px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: white;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--muted);
+    transition: all 0.2s;
+    line-height: 1.35;
+  }
+  .tab:hover { border-color: var(--teal-light); color: var(--teal); }
+  .tab.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: white;
+    box-shadow: 0 3px 12px rgba(10,124,110,0.25);
+  }
+  .tab .tab-icon { font-size: 1.3rem; display: block; margin-bottom: 3px; }
+
+  /* SCENARIO DESCRIPTION */
+  .scenario-desc {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    border-left: 4px solid;
+  }
+  .scenario-desc.s1 { background: var(--red-light); border-color: var(--red); color: #5a1a0a; }
+  .scenario-desc.s2 { background: var(--green-light); border-color: var(--green); color: #0d3320; }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 7px;
+    letter-spacing: 0.02em;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 13px 60px 13px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    color: var(--navy);
+    transition: border-color 0.2s;
+    background: #f7fafc;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(10,124,110,0.1);
+  }
+  .input-unit {
+    position: absolute;
+    right: 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  /* CALCULATE BUTTON */
+  .calc-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--teal) 0%, #0a9b88 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(10,124,110,0.3);
+    text-transform: uppercase;
+  }
+  .calc-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(10,124,110,0.4); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* RESULT */
+  .result-box {
+    display: none;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 20px;
+    text-align: center;
+    animation: fadeUp 0.35s ease;
+  }
+  .result-box.s1 { background: linear-gradient(135deg, #fdf0f0, #fce8e8); border: 2px solid #e8b5b0; }
+  .result-box.s2 { background: linear-gradient(135deg, #f0faf5, #e4f5ec); border: 2px solid #a0d8bc; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .result-box.s1 .result-label { color: var(--red); }
+  .result-box.s2 .result-label { color: var(--green); }
+  .result-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .result-box.s1 .result-value { color: var(--red); }
+  .result-box.s2 .result-value { color: var(--green); }
+  .result-sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .result-explain {
+    margin-top: 12px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.6);
+  }
+  .result-box.s1 .result-explain { color: #7a2020; }
+  .result-box.s2 .result-explain { color: #145535; }
+
+  /* REFERENCE TABLE */
+  .ref-table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  thead tr { background: var(--navy); color: white; }
+  thead th { padding: 10px 12px; text-align: center; font-weight: 600; font-size: 0.82rem; letter-spacing: 0.04em; }
+  tbody tr:nth-child(even) { background: #f0f6fc; }
+  tbody tr:nth-child(odd) { background: white; }
+  tbody td { padding: 9px 12px; text-align: center; color: var(--text); }
+  tbody td:first-child { font-weight: 600; color: var(--navy); }
+  .col-s1 { color: var(--red); font-weight: 700; }
+  .col-s2 { color: var(--green); font-weight: 700; }
+  .highlight-row { background: #fff8e1 !important; }
+  .highlight-row td { font-weight: 700 !important; }
+
+  /* RULES */
+  .rules { list-style: none; padding: 0; }
+  .rules li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .rules li:last-child { border-bottom: none; }
+  .rules .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* MEMORY TIP */
+  .tip {
+    background: linear-gradient(135deg, #f0f6ff, #e8f2ff);
+    border: 1.5px solid #b0cef0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #1a3a6a;
+    margin-bottom: 20px;
+  }
+  .tip strong { color: var(--navy); }
+
+  /* FOOTER */
+  footer {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 18px 16px 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  footer strong { color: var(--navy); }
+  footer a { color: var(--teal); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .disclaimer {
+    max-width: 600px;
+    margin: 0 auto 0;
+    padding: 10px 16px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+    background: #f7fafc;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">💉</span>
+  <h1>Insulin Dose Calculator</h1>
+  <p class="subtitle">Cross-Syringe Dose Conversion Tool</p>
+</header>
+
+<div class="doctor-card">
+  Developed by &nbsp;<strong>Dr. Raveendran A V</strong>&nbsp; | &nbsp;<a href="mailto:raveendranav@yahoo.co.in">raveendranav@yahoo.co.in</a>
+</div>
+
+<main>
+
+  <div class="alert">
+    <strong>⚠️ When to use this calculator:</strong> Use ONLY when the correct matched syringe is unavailable. Always resume using the matching syringe (U-40 with U-40, U-100 with U-100) as soon as possible. Consult your doctor if unsure.
+  </div>
+
+  <!-- CALCULATOR CARD -->
+  <div class="card">
+    <h2>⚙️ Dose Calculator <span class="badge">Interactive</span></h2>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setScenario(1)" id="tab1">
+        <span class="tab-icon">💉</span>
+        U-40 Insulin<br>+ U-100 Syringe
+      </div>
+      <div class="tab" onclick="setScenario(2)" id="tab2">
+        <span class="tab-icon">🔬</span>
+        U-100 Insulin<br>+ U-40 Syringe
+      </div>
+    </div>
+
+    <div class="scenario-desc s1" id="desc1">
+      📌 <strong>Scenario 1:</strong> You have <strong>U-40 insulin</strong> (40 units/mL) but only a <strong>U-100 syringe</strong> is available. You need to draw <em>more</em> volume to get the right dose.
+    </div>
+    <div class="scenario-desc s2" id="desc2" style="display:none;">
+      📌 <strong>Scenario 2:</strong> You have <strong>U-100 insulin</strong> (100 units/mL) but only a <strong>U-40 syringe</strong> is available. You need to draw <em>less</em> volume to get the right dose.
+    </div>
+
+    <div class="form-group">
+      <label for="doseInput" id="doseLabel">Prescribed Dose (Units)</label>
+      <div class="input-wrap">
+        <input type="number" id="doseInput" min="1" max="100" step="1" placeholder="Enter units e.g. 20" inputmode="numeric" />
+        <span class="input-unit">UNITS</span>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">▶ CALCULATE</button>
+
+    <div class="result-box s1" id="resultBox">
+      <div class="result-label" id="resultLabel">Draw up to this mark on U-100 syringe</div>
+      <div class="result-value" id="resultValue">—</div>
+      <div class="result-sub" id="resultSub">units mark on syringe</div>
+      <div class="result-explain" id="resultExplain"></div>
+    </div>
+  </div>
+
+  <!-- MEMORY TIP -->
+  <div class="tip">
+    💡 <strong>Memory Tip:</strong> If your syringe is "stronger" (U-100) than your insulin (U-40) → draw <strong>MORE</strong> (multiply by 2.5). If your syringe is "weaker" (U-40) than your insulin (U-100) → draw <strong>LESS</strong> (divide by 2.5).
+  </div>
+
+  <!-- REFERENCE TABLE -->
+  <div class="card">
+    <h2>📋 Quick Reference Table</h2>
+    <div class="ref-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Prescribed<br>Dose (Units)</th>
+            <th class="col-s1">U-40 insulin<br>U-100 Syringe<br>(× 2.5)</th>
+            <th class="col-s2">U-100 insulin<br>U-40 Syringe<br>(÷ 2.5)</th>
+          </tr>
+        </thead>
+        <tbody id="refTable">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GOLDEN RULES -->
+  <div class="card">
+    <h2>✅ Golden Rules</h2>
+    <ul class="rules">
+      <li><span class="icon">🔴</span><span><strong>U-40 insulin + U-100 syringe → Multiply prescribed dose by 2.5</strong> (draw MORE than prescribed units)</span></li>
+      <li><span class="icon">🟢</span><span><strong>U-100 insulin + U-40 syringe → Divide prescribed dose by 2.5</strong> (draw LESS than prescribed units)</span></li>
+      <li><span class="icon">✔️</span><span>Always double-check your calculation <em>before</em> injecting.</span></li>
+      <li><span class="icon">🔁</span><span>Resume using the correct matched syringe as soon as it becomes available.</span></li>
+      <li><span class="icon">👨‍⚕️</span><span>When in doubt — always ask your doctor or pharmacist before injecting.</span></li>
+      <li><span class="icon">🚫</span><span>Never guess. A mistake in either direction can cause serious harm.</span></li>
+    </ul>
+  </div>
+
+</main>
+
+<div class="disclaimer">
+  ⚠️ This calculator is for educational and emergency reference only. Always follow your doctor's instructions. Insulin errors can be life-threatening.
+</div>
+
+<footer>
+  <p><strong>Dr. Raveendran A V</strong></p>
+  <p>✉️ <a href="mailto:raveendranav@yahoo.co.in">raveendranav@yahoo.co.in</a></p>
+  <p style="margin-top:6px; color:#aaa;">© Dr. Raveendran A V. All rights reserved.</p>
+</footer>
+
+<script>
+  let currentScenario = 1;
+
+  // Build reference table
+  const doses = [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 30, 32, 36, 40, 44, 48, 50];
+  const tbody = document.getElementById('refTable');
+  doses.forEach(d => {
+    const s1 = (d * 2.5).toFixed(1).replace('.0','');
+    const s2 = (d / 2.5).toFixed(1).replace('.0','');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d}</td><td class="col-s1">${s1}</td><td class="col-s2">${s2}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  function setScenario(n) {
+    currentScenario = n;
+    document.getElementById('tab1').classList.toggle('active', n === 1);
+    document.getElementById('tab2').classList.toggle('active', n === 2);
+    document.getElementById('desc1').style.display = n === 1 ? '' : 'none';
+    document.getElementById('desc2').style.display = n === 2 ? '' : 'none';
+
+    const rb = document.getElementById('resultBox');
+    rb.style.display = 'none';
+    rb.className = 'result-box ' + (n === 1 ? 's1' : 's2');
+    document.getElementById('doseInput').value = '';
+  }
+
+  function calculate() {
+    const input = parseFloat(document.getElementById('doseInput').value);
+    if (!input || input <= 0 || input > 500) {
+      alert('Please enter a valid prescribed dose in units (1–500).');
+      return;
+    }
+
+    const rb = document.getElementById('resultBox');
+    const rv = document.getElementById('resultValue');
+    const rl = document.getElementById('resultLabel');
+    const rs = document.getElementById('resultSub');
+    const re = document.getElementById('resultExplain');
+
+    let result, label, sub, explain;
+
+    if (currentScenario === 1) {
+      result = (input * 2.5);
+      const display = Number.isInteger(result) ? result : result.toFixed(1);
+      label = '▲ Draw up to this mark on U-100 Syringe';
+      sub = 'units mark on U-100 syringe';
+      explain = `Your prescribed dose is <strong>${input} units</strong> of U-40 insulin.<br>
+        Formula: ${input} × 2.5 = <strong>${display} units</strong> on the U-100 syringe.<br>
+        <em>You are drawing MORE volume because U-100 syringe marks are more concentrated.</em>`;
+      rv.textContent = display;
+    } else {
+      result = (input / 2.5);
+      const display = Number.isInteger(result) ? result : result.toFixed(1);
+      label = '▼ Draw up to this mark on U-40 Syringe';
+      sub = 'units mark on U-40 syringe';
+      explain = `Your prescribed dose is <strong>${input} units</strong> of U-100 insulin.<br>
+        Formula: ${input} ÷ 2.5 = <strong>${display} units</strong> on the U-40 syringe.<br>
+        <em>You are drawing LESS volume because U-40 syringe marks hold less insulin per unit mark.</em>`;
+      rv.textContent = display;
+    }
+
+    rl.textContent = label;
+    rs.textContent = sub;
+    re.innerHTML = explain;
+    rb.style.display = 'block';
+    rb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Highlight matching row in table
+    document.querySelectorAll('#refTable tr').forEach(tr => tr.classList.remove('highlight-row'));
+    document.querySelectorAll('#refTable tr').forEach(tr => {
+      if (parseInt(tr.cells[0]?.textContent) === input) {
+        tr.classList.add('highlight-row');
+      }
+    });
+  }
+
+  // Allow Enter key
+  document.getElementById('doseInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
